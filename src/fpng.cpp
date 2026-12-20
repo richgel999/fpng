@@ -1939,14 +1939,14 @@ do_literals:
 	} while(0)
 
 #define GET_BITS_NE(b, ll) do { \
-	uint32_t l = ll; assert(l && (l <= 32) && (bit_buf_size >= l)); \
+	uint32_t l = ll; if ((l > 32) || (bit_buf_size < l)) return false; \
 	b = (uint32_t)(bit_buf & g_bitmasks[l]); \
 	bit_buf >>= l; \
 	bit_buf_size -= l; \
 	} while(0)
 
 #define SKIP_BITS_NE(ll) do { \
-	uint32_t l = ll; assert(l <= 32 && (bit_buf_size >= l)); \
+	uint32_t l = ll; if ((l > 32) || (bit_buf_size < l)) return false; \
 	bit_buf >>= l; \
 	bit_buf_size -= l; \
 	} while(0)
@@ -2253,7 +2253,7 @@ do_literals:
 		for (uint32_t y = 0; y < h; y++)
 		{
 			// At start of PNG scanline, so read the filter literal
-			assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+			if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 			uint32_t filter = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 			uint32_t filter_len = (filter >> 9) & 15;
 			if (!filter_len)
@@ -2269,7 +2269,7 @@ do_literals:
 			uint8_t prev_delta_r = 0, prev_delta_g = 0, prev_delta_b = 0;
 			do
 			{
-				assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+				if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 				uint32_t lit0_tab = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 				
 				uint32_t lit0 = lit0_tab;
@@ -2300,7 +2300,7 @@ do_literals:
 					SKIP_BITS_NE(1);
 
 					// Matches must always be a multiple of 3/4 bytes
-					assert((run_len % 3) == 0);
+					if ((run_len % 3) != 0) return false;
 																				
 					if (dst_comps == 4)
 					{
@@ -2398,7 +2398,7 @@ do_literals:
 						lit1 = (lit0_tab >> 16) & 511;
 						SKIP_BITS_NE(lit1_spec_len);
 
-						assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+						if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 						lit2 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 						lit2_len = (lit2 >> 9) & 15;
 						if (!lit2_len)
@@ -2406,7 +2406,7 @@ do_literals:
 					}
 					else
 					{
-						assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+						if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 						lit1 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 						uint32_t lit1_len = (lit1 >> 9) & 15;
 						if (!lit1_len)
@@ -2418,7 +2418,7 @@ do_literals:
 							lit2 = lit1 >> 16;
 						else
 						{
-							assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+							if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 							lit2 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 							lit2_len = (lit2 >> 9) & 15;
 							if (!lit2_len)
@@ -2480,7 +2480,7 @@ do_literals:
 						{
 							SKIP_BITS_NE(spec_next_len0_len);
 
-							assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+							if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 							lit1 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 							uint32_t lit1_len = (lit1 >> 9) & 15;
 							if (!lit1_len)
@@ -2492,7 +2492,7 @@ do_literals:
 								lit2 = lit1 >> 16;
 							else
 							{
-								assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+								if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 								lit2 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 								lit2_len = (lit2 >> 9) & 15;
 								if (!lit2_len)
@@ -2557,7 +2557,7 @@ do_literals:
 		} // y
 
 		// The last symbol should be EOB
-		assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+		if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 		uint32_t lit0 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 		uint32_t lit0_len = (lit0 >> 9) & 15;
 		if (!lit0_len)
@@ -2631,7 +2631,7 @@ do_literals:
 		for (uint32_t y = 0; y < h; y++)
 		{
 			// At start of PNG scanline, so read the filter literal
-			assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+			if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 			uint32_t filter = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 			uint32_t filter_len = (filter >> 9) & 15;
 			if (!filter_len)
@@ -2647,7 +2647,7 @@ do_literals:
 			uint8_t prev_delta_r = 0, prev_delta_g = 0, prev_delta_b = 0, prev_delta_a = 0;
 			do
 			{
-				assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+				if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 				uint32_t lit0_tab = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 
 				uint32_t lit0 = lit0_tab;
@@ -2770,7 +2770,7 @@ do_literals:
 						lit1 = (lit0_tab >> 16) & 511;
 						SKIP_BITS_NE(lit1_spec_len);
 
-						assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+						if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 						lit2 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 						lit2_len = (lit2 >> 9) & 15;
 						if (!lit2_len)
@@ -2778,7 +2778,7 @@ do_literals:
 					}
 					else
 					{
-						assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+						if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 						lit1 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 						uint32_t lit1_len = (lit1 >> 9) & 15;
 						if (!lit1_len)
@@ -2790,7 +2790,7 @@ do_literals:
 							lit2 = lit1 >> 16;
 						else
 						{
-							assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+							if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 							lit2 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 							lit2_len = (lit2 >> 9) & 15;
 							if (!lit2_len)
@@ -2810,7 +2810,7 @@ do_literals:
 					{
 						SKIP_BITS(lit2_len);
 
-						assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+						if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 						lit3 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 						lit3_len = (lit3 >> 9) & 15;
 						if (!lit3_len)
@@ -2873,7 +2873,7 @@ do_literals:
 		} // y
 
 		// The last symbol should be EOB
-		assert(bit_buf_size >= FPNG_DECODER_TABLE_BITS);
+		if (bit_buf_size < FPNG_DECODER_TABLE_BITS) return false;
 		uint32_t lit0 = lit_table[bit_buf & (FPNG_DECODER_TABLE_SIZE - 1)];
 		uint32_t lit0_len = (lit0 >> 9) & 15;
 		if (!lit0_len)
